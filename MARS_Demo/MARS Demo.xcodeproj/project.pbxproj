@@ -11,7 +11,6 @@
 		AA476B2E2CB5AC2C00385D85 /* MARS in Frameworks */ = {isa = PBXBuildFile; productRef = AA476B2D2CB5AC2C00385D85 /* MARS */; };
 		AA93DCDA2CDD0C9100EAEC27 /* DeviceKit in Frameworks */ = {isa = PBXBuildFile; productRef = AA93DCD92CDD0C9100EAEC27 /* DeviceKit */; };
 		AAC0E2AC2EA62696002F113D /* DeviceKit in Frameworks */ = {isa = PBXBuildFile; productRef = AAC0E2AB2EA62696002F113D /* DeviceKit */; };
-		AAC0E2AF2EA62718002F113D /* MARS in Frameworks */ = {isa = PBXBuildFile; productRef = AAC0E2AE2EA62718002F113D /* MARS */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -61,7 +60,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA476B2B2CB5A8FF00385D85 /* MARS in Frameworks */,
-				AAC0E2AF2EA62718002F113D /* MARS in Frameworks */,
 				AAC0E2AC2EA62696002F113D /* DeviceKit in Frameworks */,
 				AA476B2E2CB5AC2C00385D85 /* MARS in Frameworks */,
 				AA93DCDA2CDD0C9100EAEC27 /* DeviceKit in Frameworks */,
@@ -129,7 +127,6 @@
 				AA476B2D2CB5AC2C00385D85 /* MARS */,
 				AA93DCD92CDD0C9100EAEC27 /* DeviceKit */,
 				AAC0E2AB2EA62696002F113D /* DeviceKit */,
-				AAC0E2AE2EA62718002F113D /* MARS */,
 			);
 			productName = "ARL Navigation";
 			productReference = AAC685162CA6E8C500AEEC4B /* MARS Demo.app */;
@@ -215,7 +212,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				AAC0E2AA2EA62696002F113D /* XCRemoteSwiftPackageReference "DeviceKit" */,
-				AAC0E2AD2EA62718002F113D /* XCRemoteSwiftPackageReference "MARS-Lib" */,
+				9825C29D2F101C0800B63808 /* XCRemoteSwiftPackageReference "mars-lib" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AAC685172CA6E8C500AEEC4B /* Products */;
@@ -423,7 +420,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 6X43W4B2C9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -454,7 +451,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 6X43W4B2C9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -592,20 +589,20 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		9825C29D2F101C0800B63808 /* XCRemoteSwiftPackageReference "mars-lib" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://gitlab.di.unimi.it/ewlab/IndoorPositioning/mars-lib.git";
+			requirement = {
+				branch = test_openLibrary;
+				kind = branch;
+			};
+		};
 		AAC0E2AA2EA62696002F113D /* XCRemoteSwiftPackageReference "DeviceKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/devicekit/DeviceKit.git";
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 5.7.0;
-			};
-		};
-		AAC0E2AD2EA62718002F113D /* XCRemoteSwiftPackageReference "MARS-Lib" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/DanilLugli/MARS-Lib.git";
-			requirement = {
-				branch = master;
-				kind = branch;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -627,11 +624,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = AAC0E2AA2EA62696002F113D /* XCRemoteSwiftPackageReference "DeviceKit" */;
 			productName = DeviceKit;
-		};
-		AAC0E2AE2EA62718002F113D /* MARS */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = AAC0E2AD2EA62718002F113D /* XCRemoteSwiftPackageReference "MARS-Lib" */;
-			productName = MARS;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
