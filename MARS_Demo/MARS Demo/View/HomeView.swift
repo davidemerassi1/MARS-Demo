@@ -8,6 +8,9 @@ struct HomeView: View {
     
     @State private var locationProvider: PositionProvider? = nil
     @State private var arView = ARSCNView()
+    @State private var showInfoAlert = false
+    @State private var showFolderPicker = false
+    @State private var showErrorAlert = false
     
     // Istanza del multiplexer per gestire più delegate
     private let delegateMultiplexer = ARSCNDelegateMultiplexer()
@@ -34,58 +37,9 @@ struct HomeView: View {
                         Spacer()
                         
                         Button(action: {
-                            Task {
-                                // Creazione della directory se non esiste
-                                let fileManager = FileManager.default
-                                let dataFromURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("ARLNavigation")
-                                
-                                if !fileManager.fileExists(atPath: dataFromURL.path) {
-                                    do {
-                                        try fileManager.createDirectory(at: dataFromURL, withIntermediateDirectories: true, attributes: nil)
-                                    } catch {
-                                        print("Error creating directory: \(error)")
-                                    }
-                                }
-                                
-                                let data = dataFromURL
-                                
-                                arView.automaticallyUpdatesLighting = true
-                                
-                                let markerLogger = MarkerLoggingDelegate()
-                                
-                                delegateMultiplexer.addDelegate(markerLogger)
-                                arView.delegate = delegateMultiplexer
-                                
-                                var referenceMarkersByLocation: [String: Set<ARReferenceImage>] = [:]
-                                if let uiImage = UIImage(named: "Test_AR"),
-                                   let cgImage = uiImage.cgImage {
-                                    let referenceImage = ARReferenceImage(cgImage,
-                                                                          orientation: .up,
-                                                                          physicalWidth: 0.2)
-                                    referenceMarkersByLocation["Lab"] = [referenceImage]
-                                }
-                                
-                                await MainActor.run {
-                                    locationProvider = PositionProvider(
-                                        data: data,
-                                        arSCNView: arView,
-                                        referenceMarkersByLocation: referenceMarkersByLocation,
-                                        worldMapConfigurationHandler: { config in
-                                            config.planeDetection = [.horizontal]
-                                            config.worldAlignment = .gravity
-                                            if let labImages = referenceMarkersByLocation["Lab"] {
-                                                config.detectionImages = labImages
-                                            }
-                                        }
-                                    )
-                                }
-                                
-                                if let currentMultiplexer = arView.delegate as? ARSCNDelegateMultiplexer {
-                                    currentMultiplexer.addDelegate(markerLogger)
-                                }
-                            }
+                            showInfoAlert = true
                         }) {
-                            Text("Start Positioning")
+                            Text("Select a building")
                                 .font(.system(size: 24))
                                 .bold()
                                 .font(.headline)
@@ -97,10 +51,78 @@ struct HomeView: View {
                     }
                     .padding()
                     .navigationTitle("ARL Navigation")
+                    .alert("Select the building folder from MARS Creator -> ARLCreator", isPresented: $showInfoAlert) {
+                        Button("Continue") {
+                            showFolderPicker = true
+                        }
+                    }
+                    .alert("Invalid Building Folder", isPresented: $showErrorAlert) {
+                        Button("OK") {}
+                    } message: {
+                        Text("Please select a folder exported by MARS Creator.")
+                    }
+                    .sheet(isPresented: $showFolderPicker) {
+                        FolderPicker { url in
+                            onBuildingSelected(url)
+                        }
+                    }
                 }
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
+    }
+    
+    func onBuildingSelected(_ url: URL) {
+        guard url.startAccessingSecurityScopedResource() else {
+            print("Accesso alla cartella negato")
+            return
+        }
+        defer {
+            url.stopAccessingSecurityScopedResource()
+        }
+        
+        Task {
+            let data = url
+            
+            arView.automaticallyUpdatesLighting = true
+            
+            let markerLogger = MarkerLoggingDelegate()
+            
+            delegateMultiplexer.addDelegate(markerLogger)
+            arView.delegate = delegateMultiplexer
+            
+            var referenceMarkersByLocation: [String: Set<ARReferenceImage>] = [:]
+            if let uiImage = UIImage(named: "Test_AR"),
+               let cgImage = uiImage.cgImage {
+                let referenceImage = ARReferenceImage(cgImage,
+                                                      orientation: .up,
+                                                      physicalWidth: 0.2)
+                referenceMarkersByLocation["Lab"] = [referenceImage]
+            }
+            
+            await MainActor.run {
+                do {
+                    locationProvider = try PositionProvider(
+                        data: data,
+                        arSCNView: arView,
+                        referenceMarkersByLocation: referenceMarkersByLocation,
+                        worldMapConfigurationHandler: { config in
+                            config.planeDetection = [.horizontal]
+                            config.worldAlignment = .gravity
+                            if let labImages = referenceMarkersByLocation["Lab"] {
+                                config.detectionImages = labImages
+                            }
+                        }
+                    )
+                } catch {
+                    showErrorAlert = true
+                }
+            }
+            
+            if let currentMultiplexer = arView.delegate as? ARSCNDelegateMultiplexer {
+                currentMultiplexer.addDelegate(markerLogger)
+            }
+        }
     }
 }
 

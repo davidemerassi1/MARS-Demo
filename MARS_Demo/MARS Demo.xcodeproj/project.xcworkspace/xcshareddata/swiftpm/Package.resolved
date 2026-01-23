@@ -1,5 +1,5 @@
 {
-  "originHash" : "eb56547d8950189f9ef0507d48b334a93c9f10a92a8ab3232068ad36ba0be9a3",
+  "originHash" : "64094f59708691403667ab8a47acba7272f0152e682a7cdee030fa8dcc3daee4",
   "pins" : [
     {
       "identity" : "alerttoast",
@@ -17,15 +17,6 @@
       "state" : {
         "revision" : "581df61650bc457ec00373a592a84be3e7468eb1",
         "version" : "5.7.0"
-      }
-    },
-    {
-      "identity" : "mars-lib",
-      "kind" : "remoteSourceControl",
-      "location" : "https://gitlab.di.unimi.it/ewlab/IndoorPositioning/mars-lib.git",
-      "state" : {
-        "branch" : "test_openLibrary",
-        "revision" : "d733cdec97a1b4eb0799821bf5845b83668947be"
       }
     },
     {
