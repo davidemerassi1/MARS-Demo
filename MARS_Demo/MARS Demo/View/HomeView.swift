@@ -5,7 +5,6 @@ import SceneKit
 import ARKit
 
 struct HomeView: View {
-    
     @State private var locationProvider: PositionProvider? = nil
     @State private var arView = ARSCNView()
     @State private var showInfoAlert = false
@@ -73,17 +72,7 @@ struct HomeView: View {
     }
     
     func onBuildingSelected(_ url: URL) {
-        guard url.startAccessingSecurityScopedResource() else {
-            print("Accesso alla cartella negato")
-            return
-        }
-        defer {
-            url.stopAccessingSecurityScopedResource()
-        }
-        
         Task {
-            let data = url
-            
             arView.automaticallyUpdatesLighting = true
             
             let markerLogger = MarkerLoggingDelegate()
@@ -103,7 +92,7 @@ struct HomeView: View {
             await MainActor.run {
                 do {
                     locationProvider = try PositionProvider(
-                        data: data,
+                        data: url,
                         arSCNView: arView,
                         referenceMarkersByLocation: referenceMarkersByLocation,
                         worldMapConfigurationHandler: { config in
