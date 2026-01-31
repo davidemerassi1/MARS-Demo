@@ -5,14 +5,15 @@ import SceneKit
 import ARKit
 
 struct HomeView: View {
+    @StateObject private var alertAdapter = OnChangePositionAlert()
     @State private var locationProvider: PositionProvider? = nil
     @State private var arView = ARSCNView()
     @State private var showInfoAlert = false
     @State private var showFolderPicker = false
     @State private var showErrorAlert = false
     
-    // Istanza del multiplexer per gestire più delegate
-    private let delegateMultiplexer = ARSCNDelegateMultiplexer()
+    // Delegati
+    private let markerLogger = MarkerLoggingDelegate()
     
     var body: some View {
         NavigationView {
@@ -67,49 +68,41 @@ struct HomeView: View {
                     }
                 }
             }
+            .alert(alertAdapter.alertString, isPresented: $alertAdapter.showAlert) {
+                Button("OK") {}
+            }
         }
         .navigationViewStyle(StackNavigationViewStyle())
     }
     
     func onBuildingSelected(_ url: URL) {
-        Task {
-            arView.automaticallyUpdatesLighting = true
-            
-            let markerLogger = MarkerLoggingDelegate()
-            
-            delegateMultiplexer.addDelegate(markerLogger)
-            arView.delegate = delegateMultiplexer
-            
-            var referenceMarkersByLocation: [String: Set<ARReferenceImage>] = [:]
-            if let uiImage = UIImage(named: "Test_AR"),
-               let cgImage = uiImage.cgImage {
-                let referenceImage = ARReferenceImage(cgImage,
-                                                      orientation: .up,
-                                                      physicalWidth: 0.2)
-                referenceMarkersByLocation["Lab"] = [referenceImage]
-            }
-            
-            await MainActor.run {
-                do {
-                    locationProvider = try PositionProvider(
-                        data: url,
-                        arSCNView: arView,
-                        referenceMarkersByLocation: referenceMarkersByLocation,
-                        worldMapConfigurationHandler: { config in
-                            config.planeDetection = [.horizontal]
-                            config.worldAlignment = .gravity
-                            if let labImages = referenceMarkersByLocation["Lab"] {
-                                config.detectionImages = labImages
-                            }
+        arView.automaticallyUpdatesLighting = true
+        
+        var referenceMarkersByLocation: [String: Set<ARReferenceImage>] = [:]
+        if let uiImage = UIImage(named: "Test_AR"),
+           let cgImage = uiImage.cgImage {
+            let referenceImage = ARReferenceImage(cgImage, orientation: .up, physicalWidth: 0.2)
+            referenceMarkersByLocation["Lab"] = [referenceImage]
+        }
+        
+        Task { @MainActor in
+            do {
+                locationProvider = try PositionProvider(
+                    data: url,
+                    arSCNView: arView,
+                    referenceMarkersByLocation: referenceMarkersByLocation,
+                    worldMapConfigurationHandler: { config in
+                        config.planeDetection = [.horizontal]
+                        config.worldAlignment = .gravity
+                        if let labImages = referenceMarkersByLocation["Lab"] {
+                            config.detectionImages = labImages
                         }
-                    )
-                } catch {
-                    showErrorAlert = true
-                }
-            }
-            
-            if let currentMultiplexer = arView.delegate as? ARSCNDelegateMultiplexer {
-                currentMultiplexer.addDelegate(markerLogger)
+                    }
+                )
+                locationProvider!.addDelegate(markerLogger)
+                locationProvider!.addLocationObserver(alertAdapter)
+            } catch {
+                showErrorAlert = true
             }
         }
     }
