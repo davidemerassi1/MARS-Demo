@@ -6,7 +6,7 @@ import ARKit
 
 struct HomeView: View {
     @StateObject private var alertAdapter = OnChangePositionAlert()
-    @State private var locationProvider: PositionProvider? = nil
+    @State private var positionProvider: PositionProvider? = nil
     @State private var arView = ARSCNView()
     @State private var showInfoAlert = false
     @State private var showFolderPicker = false
@@ -18,7 +18,7 @@ struct HomeView: View {
     var body: some View {
         NavigationView {
             VStack {
-                if let provider = locationProvider {
+                if let provider = positionProvider {
                     provider.showMap()
                         .ignoresSafeArea()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -87,7 +87,7 @@ struct HomeView: View {
         
         Task { @MainActor in
             do {
-                locationProvider = try PositionProvider(
+                positionProvider = try PositionProvider(
                     data: url,
                     arSCNView: arView,
                     referenceMarkersByLocation: referenceMarkersByLocation,
@@ -99,8 +99,8 @@ struct HomeView: View {
                         }
                     }
                 )
-                locationProvider!.addDelegate(markerLogger)
-                locationProvider!.addLocationObserver(alertAdapter)
+                positionProvider!.addDelegate(markerLogger)
+                positionProvider!.addPositionObserver(alertAdapter)
             } catch {
                 showErrorAlert = true
             }

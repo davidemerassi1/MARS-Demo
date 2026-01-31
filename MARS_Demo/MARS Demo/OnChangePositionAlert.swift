@@ -18,7 +18,7 @@ final class OnChangePositionAlert: ObservableObject, PositionObserver {
         showAlert = true
     }
 
-    func onLocationUpdate(_ newPosition: simd_float4x4, _ trackingState: String) {
+    func onPositionUpdate(_ newPosition: simd_float4x4, _ trackingState: String) {
         //
     }
 }
