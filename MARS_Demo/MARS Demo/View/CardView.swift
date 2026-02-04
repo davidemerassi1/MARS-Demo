@@ -10,11 +10,10 @@ import ARKit
 import MARS
 import simd
 
-@available(iOS 16.0, *)
 public struct CardView: View {
     var floorMap: String = ""
     var roomMap: String = ""
-    var actualPosition: simd_float4x4 = simd_float4x4(0)
+    var currentPosition: simd_float4x4 = simd_float4x4(0)
     var trackingState: MARSTrackingState = .waitingForMarker
     var positionOffTracking: simd_float4x4 = simd_float4x4(0)
     
@@ -48,8 +47,8 @@ public struct CardView: View {
                     Divider()
                     
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("Actual Position:")
-                        Text(actualPosition.formattedString())
+                        Text("Current Position:")
+                        Text(currentPosition.formattedString())
                             .font(.system(.body, design: .monospaced))
                             .italic()
                     }
@@ -65,7 +64,6 @@ public struct CardView: View {
     }
 }
 
-@available(iOS 16.0, *)
 struct CardView_Previews: PreviewProvider {
     static var previews: some View {
         CardView()

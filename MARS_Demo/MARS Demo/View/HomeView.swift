@@ -27,7 +27,7 @@ struct HomeView: View {
                             .foregroundStyle(Color.blue.opacity(0.6), Color.blue)
                             .frame(width: 100, height: 100)
                         
-                        Text("ARL Navigation is an app that demonstrates MARS library's functionality in debug mode. \nPress the button below to Start end being mapped and localized in the EveryWare Lab environment.\nAll the data used in this app in order to be located with MARS are created with ARL Creator.")
+                        Text("MARS Demo is an app that demonstrates MARS library's functionality in debug mode. \nPress the button below to start.\nAll the data used in this app in order to be located with MARS are created with MARS Creator.")
                             .font(.body)
                             .padding(.top)
                         
@@ -47,7 +47,7 @@ struct HomeView: View {
                         }
                     }
                     .padding()
-                    .navigationTitle("ARL Navigation")
+                    .navigationTitle("MARS Demo")
                     .alert("Select the building folder from MARS Creator -> ARLCreator", isPresented: $showInfoAlert) {
                         Button("Continue") {
                             showFolderPicker = true

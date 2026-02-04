@@ -3,7 +3,6 @@ import MARS
 import ARKit
 import AlertToast
 
-@available(iOS 16.0, *)
 public struct MapView: View {
     @ObservedObject private var positionProvider: PositionProvider
     @StateObject private var positionObserver: MyPositionObserver = MyPositionObserver()
@@ -14,7 +13,6 @@ public struct MapView: View {
         self.positionProvider = positionProvider
     }
     
-    @available(iOS 16.0, *)
     public var body: some View {
         ZStack {
             positionProvider.arSCNView
@@ -64,7 +62,7 @@ public struct MapView: View {
                         CardView(
                             floorMap: positionObserver.floor.name,
                             roomMap: positionObserver.room.name,
-                            actualPosition: positionObserver.position,
+                            currentPosition: positionObserver.position,
                             trackingState: positionObserver.trackingState,
                         )
                         .frame(maxWidth: .infinity)
