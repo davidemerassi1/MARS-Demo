@@ -5,21 +5,18 @@ import SceneKit
 import ARKit
 
 struct HomeView: View {
-    @StateObject private var alertAdapter = OnChangePositionAlert()
     @State private var positionProvider: PositionProvider? = nil
     @State private var arView = ARSCNView()
     @State private var showInfoAlert = false
     @State private var showFolderPicker = false
     @State private var showErrorAlert = false
-    
-    // Delegati
     private let markerLogger = MarkerLoggingDelegate()
     
     var body: some View {
         NavigationView {
             VStack {
                 if let provider = positionProvider {
-                    provider.showMap()
+                    MapView(positionProvider: provider)
                         .ignoresSafeArea()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
@@ -68,9 +65,6 @@ struct HomeView: View {
                     }
                 }
             }
-            .alert(alertAdapter.alertString, isPresented: $alertAdapter.showAlert) {
-                Button("OK") {}
-            }
         }
         .navigationViewStyle(StackNavigationViewStyle())
     }
@@ -100,7 +94,6 @@ struct HomeView: View {
                     }
                 )
                 positionProvider!.addDelegate(markerLogger)
-                positionProvider!.addPositionObserver(alertAdapter)
             } catch {
                 showErrorAlert = true
             }

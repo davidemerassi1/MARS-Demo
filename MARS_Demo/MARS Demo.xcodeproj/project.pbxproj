@@ -212,7 +212,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				AAC0E2AA2EA62696002F113D /* XCRemoteSwiftPackageReference "DeviceKit" */,
-				98B006482F238BCA00F312D5 /* XCLocalSwiftPackageReference "../../mars-lib" */,
+				98AC9B342F335A7B00246636 /* XCRemoteSwiftPackageReference "mars-lib" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AAC685172CA6E8C500AEEC4B /* Products */;
@@ -588,14 +588,15 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		98B006482F238BCA00F312D5 /* XCLocalSwiftPackageReference "../../mars-lib" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = "../../mars-lib";
-		};
-/* End XCLocalSwiftPackageReference section */
-
 /* Begin XCRemoteSwiftPackageReference section */
+		98AC9B342F335A7B00246636 /* XCRemoteSwiftPackageReference "mars-lib" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://gitlab.di.unimi.it/ewlab/IndoorPositioning/mars-lib.git";
+			requirement = {
+				branch = master;
+				kind = branch;
+			};
+		};
 		AAC0E2AA2EA62696002F113D /* XCRemoteSwiftPackageReference "DeviceKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/devicekit/DeviceKit.git";
