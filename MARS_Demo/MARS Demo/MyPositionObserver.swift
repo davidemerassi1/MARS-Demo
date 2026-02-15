@@ -2,7 +2,6 @@ import Foundation
 import MARS
 import simd
 
-@MainActor
 final class MyPositionObserver: ObservableObject, PositionObserver {
     @Published var position: simd_float4x4 = simd_float4x4(0)
     @Published var room: Room = Room()

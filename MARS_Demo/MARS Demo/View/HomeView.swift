@@ -79,24 +79,22 @@ struct HomeView: View {
             referenceMarkersByLocation["Lab"] = [referenceImage]
         }
         
-        Task { @MainActor in
-            do {
-                positionProvider = try PositionProvider(
-                    data: url,
-                    arSCNView: arView,
-                    referenceMarkersByLocation: referenceMarkersByLocation,
-                    worldMapConfigurationHandler: { config in
-                        config.planeDetection = [.horizontal]
-                        config.worldAlignment = .gravity
-                        if let labImages = referenceMarkersByLocation["Lab"] {
-                            config.detectionImages = labImages
-                        }
+        do {
+            positionProvider = try PositionProvider(
+                data: url,
+                arSCNView: arView,
+                referenceMarkersByLocation: referenceMarkersByLocation,
+                worldMapConfigurationHandler: { config in
+                    config.planeDetection = [.horizontal]
+                    config.worldAlignment = .gravity
+                    if let labImages = referenceMarkersByLocation["Lab"] {
+                        config.detectionImages = labImages
                     }
-                )
-                positionProvider!.addDelegate(markerLogger)
-            } catch {
-                showErrorAlert = true
-            }
+                }
+            )
+            positionProvider!.addDelegate(markerLogger)
+        } catch {
+            showErrorAlert = true
         }
     }
 }
