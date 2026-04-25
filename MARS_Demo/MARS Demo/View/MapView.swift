@@ -6,11 +6,13 @@ import AlertToast
 public struct MapView: View {
     @ObservedObject private var positionProvider: PositionProvider
     @StateObject private var positionObserver: MyPositionObserver = MyPositionObserver()
+    @StateObject private var mapInputObserver: MyMapInputObserver
     @State private var hasStarted: Bool = false
     @State private var debug: Bool = true
     
     public init(positionProvider: PositionProvider) {
         self.positionProvider = positionProvider
+        _mapInputObserver = StateObject(wrappedValue: MyMapInputObserver(positionProvider: positionProvider))
     }
     
     public var body: some View {
@@ -64,6 +66,7 @@ public struct MapView: View {
                             roomMap: positionObserver.room.name,
                             currentPosition: positionObserver.position,
                             trackingState: positionObserver.trackingState,
+                            instruction: mapInputObserver.currentInstruction
                         )
                         .frame(maxWidth: .infinity)
                     }
@@ -102,7 +105,7 @@ public struct MapView: View {
                     if positionObserver.trackingState != .waitingForMarker {
                         VStack {
                             positionProvider.scnFloorView
-                                .frame(width: 380, height: 200)
+                                .frame(width: 380, height: 400)
                                 .cornerRadius(20)
                                 .padding(.bottom, 10)
                         }
@@ -131,6 +134,7 @@ public struct MapView: View {
                 positionProvider.start()
                 hasStarted = true
                 positionProvider.addPositionObserver(positionObserver)
+                positionProvider.addMapInputObserver(mapInputObserver)
             }
             UIApplication.shared.isIdleTimerDisabled = true
         }

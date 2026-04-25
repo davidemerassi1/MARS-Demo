@@ -3,6 +3,7 @@ import MARS
 import RoomPlan
 import SceneKit
 import ARKit
+import CustomAlert
 
 struct HomeView: View {
     @State private var positionProvider: PositionProvider? = nil
@@ -10,16 +11,21 @@ struct HomeView: View {
     @State private var showInfoAlert = false
     @State private var showFolderPicker = false
     @State private var showErrorAlert = false
+    @State private var showLoadingAlert = false
+    @State private var showPrecalculatedPathsNotFoundAlert = false
+    @State private var loadingProgress: Double = 0.0
+    @State private var calculationTask: Task<Void, Never>? = nil
+    @State private var initialized = false
     private let markerLogger = MarkerLoggingDelegate()
     
     var body: some View {
         NavigationView {
-            VStack {
-                if let provider = positionProvider {
-                    MapView(positionProvider: provider)
-                        .ignoresSafeArea()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
+            if initialized {
+                MapView(positionProvider: positionProvider!)
+                    .ignoresSafeArea()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ZStack {
                     VStack {
                         Image(systemName: "iphone.gen2.badge.location")
                             .resizable()
@@ -46,22 +52,65 @@ struct HomeView: View {
                                 .cornerRadius(20)
                         }
                     }
-                    .padding()
-                    .navigationTitle("MARS Demo")
-                    .alert("Select the building folder from MARS Creator -> ARLCreator", isPresented: $showInfoAlert) {
-                        Button("Continue") {
-                            showFolderPicker = true
+                }
+                .padding()
+                .navigationTitle("MARS Demo")
+                .alert("Select the building folder from MARS Creator -> ARLCreator", isPresented: $showInfoAlert) {
+                    Button("Continue") {
+                        showFolderPicker = true
+                    }
+                }
+                .alert("Invalid Building Folder", isPresented: $showErrorAlert) {
+                    Button("OK") {}
+                } message: {
+                    Text("Please select a folder exported by MARS Creator.")
+                }
+                .sheet(isPresented: $showFolderPicker) {
+                    FolderPicker { url in
+                        onBuildingSelected(url)
+                    }
+                }
+                .alert("Precalculated paths not found for this building", isPresented: $showPrecalculatedPathsNotFoundAlert) {
+                    Button("Yes") {
+                        withAnimation { showLoadingAlert = true }
+                        
+                        calculationTask = Task {
+                            let stream = positionProvider!.precalculatePaths()
+                            for await status in stream {
+                                if Task.isCancelled { break }
+                                
+                                if case .progressing(let p) = status {
+                                    await MainActor.run {
+                                        withAnimation(.linear) { loadingProgress = p }
+                                    }
+                                }
+                            }
+                            await MainActor.run {
+                                withAnimation { showLoadingAlert = false }
+                                withAnimation { initialized = true }
+                            }
                         }
                     }
-                    .alert("Invalid Building Folder", isPresented: $showErrorAlert) {
-                        Button("OK") {}
-                    } message: {
-                        Text("Please select a folder exported by MARS Creator.")
+                    Button("No", role: .cancel) {
+                        withAnimation { initialized = true }
                     }
-                    .sheet(isPresented: $showFolderPicker) {
-                        FolderPicker { url in
-                            onBuildingSelected(url)
-                        }
+                } message: {
+                    Text("Would you like to calculate them now?\nWithout precalculated paths, navigation features will not be available.")
+                }
+                .customAlert(isPresented: $showLoadingAlert) {
+                    VStack {
+                        Text("Calculating paths... (\(Int(loadingProgress * 100))%)")
+
+                        ProgressView(value: loadingProgress, total: 1.0)
+                            .progressViewStyle(.linear)
+                            .tint(.blue)
+                            .padding(10)
+                    }
+                } actions: {
+                    Button(role: .cancel) {
+                        calculationTask?.cancel()
+                    } label: {
+                        Text("Cancel")
                     }
                 }
             }
@@ -80,7 +129,7 @@ struct HomeView: View {
         }
         
         do {
-            positionProvider = try PositionProvider(
+            let positionProvider = try PositionProvider(
                 data: url,
                 arSCNView: arView,
                 referenceMarkersByLocation: referenceMarkersByLocation,
@@ -92,17 +141,16 @@ struct HomeView: View {
                     }
                 }
             )
-            positionProvider!.addDelegate(markerLogger)
+            self.positionProvider = positionProvider
+            positionProvider.addDelegate(markerLogger)
+            
+            if !positionProvider.arePrecalculatedPathsAvailable() {
+                withAnimation { showPrecalculatedPathsNotFoundAlert = true }
+            } else {
+                withAnimation { initialized = true }
+            }
         } catch {
             showErrorAlert = true
         }
-    }
-}
-
-
-
-struct HomeView_Previews: PreviewProvider {
-    static var previews: some View {
-        HomeView()
     }
 }

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		98BC8CB02F9CFE2A00976B02 /* CustomAlert in Frameworks */ = {isa = PBXBuildFile; productRef = 98BC8CAF2F9CFE2A00976B02 /* CustomAlert */; };
 		AA476B2B2CB5A8FF00385D85 /* MARS in Frameworks */ = {isa = PBXBuildFile; productRef = AA476B2A2CB5A8FF00385D85 /* MARS */; };
 		AA476B2E2CB5AC2C00385D85 /* MARS in Frameworks */ = {isa = PBXBuildFile; productRef = AA476B2D2CB5AC2C00385D85 /* MARS */; };
 		AA93DCDA2CDD0C9100EAEC27 /* DeviceKit in Frameworks */ = {isa = PBXBuildFile; productRef = AA93DCD92CDD0C9100EAEC27 /* DeviceKit */; };
@@ -60,6 +61,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA476B2B2CB5A8FF00385D85 /* MARS in Frameworks */,
+				98BC8CB02F9CFE2A00976B02 /* CustomAlert in Frameworks */,
 				AAC0E2AC2EA62696002F113D /* DeviceKit in Frameworks */,
 				AA476B2E2CB5AC2C00385D85 /* MARS in Frameworks */,
 				AA93DCDA2CDD0C9100EAEC27 /* DeviceKit in Frameworks */,
@@ -127,6 +129,7 @@
 				AA476B2D2CB5AC2C00385D85 /* MARS */,
 				AA93DCD92CDD0C9100EAEC27 /* DeviceKit */,
 				AAC0E2AB2EA62696002F113D /* DeviceKit */,
+				98BC8CAF2F9CFE2A00976B02 /* CustomAlert */,
 			);
 			productName = "ARL Navigation";
 			productReference = AAC685162CA6E8C500AEEC4B /* MARS Demo.app */;
@@ -212,7 +215,8 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				AAC0E2AA2EA62696002F113D /* XCRemoteSwiftPackageReference "DeviceKit" */,
-				98AC9B342F335A7B00246636 /* XCRemoteSwiftPackageReference "mars-lib" */,
+				980B4E8E2F33AB9F002078C8 /* XCLocalSwiftPackageReference "../../mars-lib" */,
+				98BC8CAE2F9CFE2A00976B02 /* XCRemoteSwiftPackageReference "CustomAlert" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AAC685172CA6E8C500AEEC4B /* Products */;
@@ -427,16 +431,18 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UIRequiredDeviceCapabilities = arkit;
+				INFOPLIST_KEY_UIRequiresFullScreen = NO;
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
+				INFOPLIST_KEY_UISupportsDocumentBrowser = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "it.unimi.di.ewlab.ARL-Navigation";
+				PRODUCT_BUNDLE_IDENTIFIER = "it.unimi.di.ewlab.MARS-Demo";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -458,16 +464,18 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UIRequiredDeviceCapabilities = arkit;
+				INFOPLIST_KEY_UIRequiresFullScreen = NO;
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
+				INFOPLIST_KEY_UISupportsDocumentBrowser = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "it.unimi.di.ewlab.ARL-Navigation";
+				PRODUCT_BUNDLE_IDENTIFIER = "it.unimi.di.ewlab.MARS-Demo";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -588,13 +596,20 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		980B4E8E2F33AB9F002078C8 /* XCLocalSwiftPackageReference "../../mars-lib" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../mars-lib";
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
-		98AC9B342F335A7B00246636 /* XCRemoteSwiftPackageReference "mars-lib" */ = {
+		98BC8CAE2F9CFE2A00976B02 /* XCRemoteSwiftPackageReference "CustomAlert" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://gitlab.di.unimi.it/ewlab/IndoorPositioning/mars-lib.git";
+			repositoryURL = "https://github.com/divadretlaw/CustomAlert.git";
 			requirement = {
-				branch = master;
-				kind = branch;
+				kind = upToNextMajorVersion;
+				minimumVersion = 6.0.1;
 			};
 		};
 		AAC0E2AA2EA62696002F113D /* XCRemoteSwiftPackageReference "DeviceKit" */ = {
@@ -608,6 +623,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		98BC8CAF2F9CFE2A00976B02 /* CustomAlert */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 98BC8CAE2F9CFE2A00976B02 /* XCRemoteSwiftPackageReference "CustomAlert" */;
+			productName = CustomAlert;
+		};
 		AA476B2A2CB5A8FF00385D85 /* MARS */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MARS;

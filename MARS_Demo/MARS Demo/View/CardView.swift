@@ -16,6 +16,7 @@ public struct CardView: View {
     var currentPosition: simd_float4x4 = simd_float4x4(0)
     var trackingState: MARSTrackingState = .waitingForMarker
     var positionOffTracking: simd_float4x4 = simd_float4x4(0)
+    var instruction: NavigationInstruction?
     
     public var body: some View {
         HStack() {
@@ -49,6 +50,24 @@ public struct CardView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Current Position:")
                         Text(currentPosition.formattedString())
+                            .font(.system(.body, design: .monospaced))
+                            .italic()
+                    }
+                    
+                    Divider()
+                    
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("Current Instruction:")
+                        Text(instruction?.action.description ?? "")
+                            .font(.system(.body, design: .monospaced))
+                            .italic()
+                    }
+                    
+                    Divider()
+                    
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("Current path score:")
+                        Text((instruction?.debugTotalScore ?? 0.0).description)
                             .font(.system(.body, design: .monospaced))
                             .italic()
                     }
