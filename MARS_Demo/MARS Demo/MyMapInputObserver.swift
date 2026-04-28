@@ -10,14 +10,14 @@ import Foundation
 
 final class MyMapInputObserver: ObservableObject, MapInputObserver {
     @Published var currentInstruction: NavigationInstruction?
-    private let positionProvider: PositionProvider
+    private let marsSession: MARSSession
     
-    init(positionProvider: PositionProvider) {
-        self.positionProvider = positionProvider
+    init(marsSession: MARSSession) {
+        self.marsSession = marsSession
     }
     
     func onLongPress(position: SIMD2<Float>) {
-        try? positionProvider.navigateTo(floor: Floor(), targetPosition: position) { instruction in
+        try? marsSession.navigateTo(targetPosition: position) { instruction in
             self.currentInstruction = instruction
         }
     }

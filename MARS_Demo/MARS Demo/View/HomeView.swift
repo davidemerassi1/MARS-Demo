@@ -6,7 +6,7 @@ import ARKit
 import CustomAlert
 
 struct HomeView: View {
-    @State private var positionProvider: PositionProvider? = nil
+    @State private var marsSession: MARSSession? = nil
     @State private var arView = ARSCNView()
     @State private var showInfoAlert = false
     @State private var showFolderPicker = false
@@ -15,13 +15,13 @@ struct HomeView: View {
     @State private var showPrecalculatedPathsNotFoundAlert = false
     @State private var loadingProgress: Double = 0.0
     @State private var calculationTask: Task<Void, Never>? = nil
-    @State private var initialized = false
+    @State private var building: Building?
     private let markerLogger = MarkerLoggingDelegate()
     
     var body: some View {
         NavigationView {
-            if initialized {
-                MapView(positionProvider: positionProvider!)
+            if let marsSession {
+                MapView(marsSession: marsSession)
                     .ignoresSafeArea()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -73,9 +73,8 @@ struct HomeView: View {
                 .alert("Precalculated paths not found for this building", isPresented: $showPrecalculatedPathsNotFoundAlert) {
                     Button("Yes") {
                         withAnimation { showLoadingAlert = true }
-                        
                         calculationTask = Task {
-                            let stream = positionProvider!.precalculatePaths()
+                            let stream = building!.initializeNavigationFunctions()
                             for await status in stream {
                                 if Task.isCancelled { break }
                                 
@@ -87,12 +86,12 @@ struct HomeView: View {
                             }
                             await MainActor.run {
                                 withAnimation { showLoadingAlert = false }
-                                withAnimation { initialized = true }
+                                withAnimation { initializeMars() }
                             }
                         }
                     }
                     Button("No", role: .cancel) {
-                        withAnimation { initialized = true }
+                        withAnimation { initializeMars() }
                     }
                 } message: {
                     Text("Would you like to calculate them now?\nWithout precalculated paths, navigation features will not be available.")
@@ -121,36 +120,40 @@ struct HomeView: View {
     func onBuildingSelected(_ url: URL) {
         arView.automaticallyUpdatesLighting = true
         
+        do {
+            let building = try Building.fromUrl(url)
+            self.building = building
+            
+            if !building.isNavigationAvailable() {
+                withAnimation { showPrecalculatedPathsNotFoundAlert = true }
+            } else {
+                initializeMars()
+            }
+        } catch {
+            showErrorAlert = true
+        }
+    }
+    
+    func initializeMars() {
         var referenceMarkersByLocation: [String: Set<ARReferenceImage>] = [:]
         if let uiImage = UIImage(named: "Test_AR"),
            let cgImage = uiImage.cgImage {
             let referenceImage = ARReferenceImage(cgImage, orientation: .up, physicalWidth: 0.2)
             referenceMarkersByLocation["Lab"] = [referenceImage]
         }
-        
-        do {
-            let positionProvider = try PositionProvider(
-                data: url,
-                arSCNView: arView,
-                referenceMarkersByLocation: referenceMarkersByLocation,
-                worldMapConfigurationHandler: { config in
-                    config.planeDetection = [.horizontal]
-                    config.worldAlignment = .gravity
-                    if let labImages = referenceMarkersByLocation["Lab"] {
-                        config.detectionImages = labImages
-                    }
+        let marsSession = MARSSession(
+            building: building!,
+            arSCNView: arView,
+            referenceMarkersByLocation: referenceMarkersByLocation,
+            worldMapConfigurationHandler: { config in
+                config.planeDetection = [.horizontal]
+                config.worldAlignment = .gravity
+                if let labImages = referenceMarkersByLocation["Lab"] {
+                    config.detectionImages = labImages
                 }
-            )
-            self.positionProvider = positionProvider
-            positionProvider.addDelegate(markerLogger)
-            
-            if !positionProvider.arePrecalculatedPathsAvailable() {
-                withAnimation { showPrecalculatedPathsNotFoundAlert = true }
-            } else {
-                withAnimation { initialized = true }
             }
-        } catch {
-            showErrorAlert = true
-        }
+        )
+        marsSession.addDelegate(markerLogger)
+        self.marsSession = marsSession
     }
 }

@@ -4,20 +4,20 @@ import ARKit
 import AlertToast
 
 public struct MapView: View {
-    @ObservedObject private var positionProvider: PositionProvider
+    @ObservedObject private var marsSession: MARSSession
     @StateObject private var positionObserver: MyPositionObserver = MyPositionObserver()
     @StateObject private var mapInputObserver: MyMapInputObserver
     @State private var hasStarted: Bool = false
     @State private var debug: Bool = true
     
-    public init(positionProvider: PositionProvider) {
-        self.positionProvider = positionProvider
-        _mapInputObserver = StateObject(wrappedValue: MyMapInputObserver(positionProvider: positionProvider))
+    public init(marsSession: MARSSession) {
+        self.marsSession = marsSession
+        _mapInputObserver = StateObject(wrappedValue: MyMapInputObserver(marsSession: marsSession))
     }
     
     public var body: some View {
         ZStack {
-            positionProvider.arSCNView
+            marsSession.arSCNView
             
             VStack{
                 if positionObserver.trackingState == .waitingForMarker {
@@ -81,7 +81,7 @@ public struct MapView: View {
                                 .bold()
                                 .font(.title2)
                             
-                            positionProvider.scnFloorView
+                            marsSession.scnFloorView
                                 .frame(width: 185, height: 200)
                                 .cornerRadius(20)
                                 .padding(.bottom, 20)
@@ -93,7 +93,7 @@ public struct MapView: View {
                                 .bold()
                                 .font(.title2)
                             
-                            positionProvider.scnRoomView
+                            marsSession.scnRoomView
                                 .frame(width: 185, height: 200)
                                 .cornerRadius(20)
                                 .padding(.bottom, 20)
@@ -104,7 +104,7 @@ public struct MapView: View {
                     Spacer()
                     if positionObserver.trackingState != .waitingForMarker {
                         VStack {
-                            positionProvider.scnFloorView
+                            marsSession.scnFloorView
                                 .frame(width: 380, height: 400)
                                 .cornerRadius(20)
                                 .padding(.bottom, 10)
@@ -131,10 +131,10 @@ public struct MapView: View {
         }
         .onAppear {
             if !hasStarted {
-                positionProvider.start()
+                marsSession.start()
                 hasStarted = true
-                positionProvider.addPositionObserver(positionObserver)
-                positionProvider.addMapInputObserver(mapInputObserver)
+                marsSession.addPositionObserver(positionObserver)
+                marsSession.addMapInputObserver(mapInputObserver)
             }
             UIApplication.shared.isIdleTimerDisabled = true
         }
