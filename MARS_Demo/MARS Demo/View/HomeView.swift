@@ -21,7 +21,7 @@ struct HomeView: View {
     var body: some View {
         NavigationView {
             if let marsSession {
-                MapView(marsSession: marsSession)
+                MapView(marsSession: marsSession, pointsOfInterest: building?.pointsOfInterest ?? [])
                     .ignoresSafeArea()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {

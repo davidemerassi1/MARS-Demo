@@ -6,13 +6,14 @@ import AlertToast
 public struct MapView: View {
     @ObservedObject private var marsSession: MARSSession
     @StateObject private var positionObserver: MyPositionObserver = MyPositionObserver()
-    @StateObject private var mapInputObserver: MyMapInputObserver
     @State private var hasStarted: Bool = false
     @State private var debug: Bool = true
+    @State private var pointsOfInterest: [Point]
+    @State private var currentInstruction: NavigationInstruction?
     
-    public init(marsSession: MARSSession) {
+    public init(marsSession: MARSSession, pointsOfInterest: [Point]) {
         self.marsSession = marsSession
-        _mapInputObserver = StateObject(wrappedValue: MyMapInputObserver(marsSession: marsSession))
+        self.pointsOfInterest = pointsOfInterest
     }
     
     public var body: some View {
@@ -66,7 +67,7 @@ public struct MapView: View {
                             roomMap: positionObserver.room.name,
                             currentPosition: positionObserver.position,
                             trackingState: positionObserver.trackingState,
-                            instruction: mapInputObserver.currentInstruction
+                            instruction: currentInstruction
                         )
                         .frame(maxWidth: .infinity)
                     }
@@ -98,16 +99,74 @@ public struct MapView: View {
                                 .cornerRadius(20)
                                 .padding(.bottom, 20)
                         }
+                        
+                        VStack {
+                            Text("Navigate to:")
+                                .foregroundColor(.white)
+                                .bold()
+                                .font(.title2)
+                            
+                            VStack {
+                                List(pointsOfInterest) { point in
+                                    Button(action: {
+                                        try? marsSession.navigateTo(targetPosition: point.position, floor: point.floor) { instr in
+                                            self.currentInstruction = instr
+                                        }
+                                    }) {
+                                        Text(point.name)
+                                            .font(.subheadline)
+                                            .foregroundColor(.primary)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .contentShape(Rectangle())
+                                    }
+                                }
+                                .listStyle(.plain)
+                            }
+                            .frame(width: 185, height: 200)
+                            .scrollContentBackground(.hidden)
+                            .background(Color.white)
+                            .cornerRadius(20)
+                            .padding(.bottom, 20)
+                        }
                     }
                     .padding(.bottom, 40)
                 } else {
                     Spacer()
                     if positionObserver.trackingState != .waitingForMarker {
-                        VStack {
+                        HStack {
                             marsSession.scnFloorView
                                 .frame(width: 380, height: 400)
                                 .cornerRadius(20)
                                 .padding(.bottom, 10)
+                            
+                            VStack {
+                                Text("Navigate to:")
+                                    .foregroundColor(.white)
+                                    .bold()
+                                    .font(.title2)
+                                
+                                VStack {
+                                    List(pointsOfInterest) { point in
+                                        Button(action: {
+                                            try? marsSession.navigateTo(targetPosition: point.position, floor: point.floor) { instr in
+                                                self.currentInstruction = instr
+                                            }
+                                        }) {
+                                            Text(point.name)
+                                                .font(.subheadline)
+                                                .foregroundColor(.primary)
+                                                .frame(maxWidth: .infinity, alignment: .leading)
+                                                .contentShape(Rectangle())
+                                        }
+                                    }
+                                    .listStyle(.plain)
+                                }
+                                .frame(width: 185, height: 200)
+                                .scrollContentBackground(.hidden)
+                                .background(Color.white)
+                                .cornerRadius(20)
+                                .padding(.bottom, 20)
+                            }
                         }
                         .padding(.bottom, 40)
                     }
@@ -134,7 +193,12 @@ public struct MapView: View {
                 marsSession.start()
                 hasStarted = true
                 marsSession.addPositionObserver(positionObserver)
-                marsSession.addMapInputObserver(mapInputObserver)
+                let obs = MyMapInputObserver(marsSession: marsSession) { instruction in
+                    DispatchQueue.main.async {
+                        self.currentInstruction = instruction
+                    }
+                }
+                marsSession.addMapInputObserver(obs)
             }
             UIApplication.shared.isIdleTimerDisabled = true
         }

@@ -9,16 +9,17 @@ import MARS
 import Foundation
 
 final class MyMapInputObserver: ObservableObject, MapInputObserver {
-    @Published var currentInstruction: NavigationInstruction?
     private let marsSession: MARSSession
+    private let onInstructionReceived: ((NavigationInstruction) -> Void)
     
-    init(marsSession: MARSSession) {
+    init(marsSession: MARSSession, onInstructionReceived: @escaping ((NavigationInstruction) -> Void)) {
         self.marsSession = marsSession
+        self.onInstructionReceived = onInstructionReceived
     }
     
     func onLongPress(position: SIMD2<Float>) {
         try? marsSession.navigateTo(targetPosition: position) { instruction in
-            self.currentInstruction = instruction
+            self.onInstructionReceived(instruction)
         }
     }
 }
