@@ -10,6 +10,24 @@ public struct MapView: View {
     @State private var debug: Bool = true
     @State private var pointsOfInterest: [Point]
     @State private var currentInstruction: NavigationInstruction?
+    @State private var targetFlash: Bool = false
+    @State private var instructionFlash: Bool = false
+    
+    @ViewBuilder private var instructionIcon: (some View)? {
+        if let currentInstruction {
+            switch currentInstruction.action {
+            case .walk:
+                Image(systemName: "arrow.up.circle.fill")
+            case .rotate(.left):
+                Image(systemName: "arrow.left.circle.fill")
+            case .rotate(direction: .right):
+                Image(systemName: "arrow.right.circle.fill")
+            case .arrived:
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundColor(.green)
+            }
+        }
+    }
     
     public init(marsSession: MARSSession, pointsOfInterest: [Point]) {
         self.marsSession = marsSession
@@ -20,7 +38,7 @@ public struct MapView: View {
         ZStack {
             marsSession.arSCNView
             
-            VStack{
+            VStack {
                 if positionObserver.trackingState == .waitingForMarker {
                     HStack {
                         Image(systemName: "camera.viewfinder")
@@ -72,9 +90,70 @@ public struct MapView: View {
                         .frame(maxWidth: .infinity)
                     }
                     .frame(maxHeight: .infinity)
-                    
-                    Spacer()
-                    
+                }
+                
+                Spacer()
+                
+                HStack {
+                    if let instructionIcon {
+                        VStack (spacing: 12) {
+                            instructionIcon
+                                .font(.system(size: 40, weight: .bold))
+                                .foregroundColor(debug ? .black : .white)
+                                .frame(width: 60, height: 60)
+                            
+                            Text(currentInstruction?.action.description ?? "")
+                                .fontWeight(.bold)
+                                .foregroundColor(debug ? .black : .white)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                        }
+                        .frame(width: 200, height: 120)
+                        .padding()
+                        .background(
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 25)
+                                    .fill(debug ? AnyShapeStyle(.white) : AnyShapeStyle(.ultraThinMaterial))
+                                if debug {
+                                    RoundedRectangle(cornerRadius: 25)
+                                        .fill(instructionFlash ? .blue : .black.opacity(0))
+                                }
+                            }
+                        )
+                        .shadow(radius: 10)
+                        .animation(.easeInOut(duration: 1.0), value: instructionFlash)
+                        
+                        if debug {
+                            VStack(spacing: 12) {
+                                Image(systemName: "scope")
+                                    .font(.system(size: 40, weight: .bold))
+                                    .foregroundColor(.black)
+                                    .frame(width: 60, height: 60)
+                                Text("On Target Updated")
+                                    .fontWeight(.bold)
+                                    .foregroundColor(.black)
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(2)
+                            }
+                            .frame(width: 200, height: 120)
+                            .padding()
+                            .background(
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 25)
+                                        .fill(.white)
+                                    RoundedRectangle(cornerRadius: 25)
+                                        .fill(targetFlash ? .blue : .black.opacity(0))
+                                }
+                            )
+                            .shadow(radius: 10)
+                            .animation(.easeInOut(duration: 1.0), value: targetFlash)
+                        }
+                    }
+                }
+                
+                Spacer()
+                
+                if positionObserver.trackingState != .waitingForMarker {
                     HStack {
                         VStack {
                             Text("Floor: \(positionObserver.floor.name)")
@@ -83,63 +162,24 @@ public struct MapView: View {
                                 .font(.title2)
                             
                             marsSession.scnFloorView
-                                .frame(width: 185, height: 200)
+                                .frame(width: 350, height: 350)
                                 .cornerRadius(20)
-                                .padding(.bottom, 20)
                         }
                         
                         VStack {
-                            Text("Room: \(positionObserver.room.name)")
-                                .foregroundColor(.white)
-                                .bold()
-                                .font(.title2)
-                            
-                            marsSession.scnRoomView
-                                .frame(width: 185, height: 200)
-                                .cornerRadius(20)
-                                .padding(.bottom, 20)
-                        }
-                        
-                        VStack {
-                            Text("Navigate to:")
-                                .foregroundColor(.white)
-                                .bold()
-                                .font(.title2)
-                            
-                            VStack {
-                                List(pointsOfInterest) { point in
-                                    Button(action: {
-                                        try? marsSession.navigateTo(targetPosition: point.position, floor: point.floor) { instr in
-                                            self.currentInstruction = instr
-                                        }
-                                    }) {
-                                        Text(point.name)
-                                            .font(.subheadline)
-                                            .foregroundColor(.primary)
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                            .contentShape(Rectangle())
-                                    }
-                                }
-                                .listStyle(.plain)
+                            if debug {
+                                Text("Room: \(positionObserver.room.name)")
+                                    .foregroundColor(.white)
+                                    .bold()
+                                    .font(.title2)
+                                
+                                marsSession.scnRoomView
+                                    .frame(width: 185, height: 200)
+                                    .cornerRadius(20)
                             }
-                            .frame(width: 185, height: 200)
-                            .scrollContentBackground(.hidden)
-                            .background(Color.white)
-                            .cornerRadius(20)
-                            .padding(.bottom, 20)
-                        }
-                    }
-                    .padding(.bottom, 40)
-                } else {
-                    Spacer()
-                    if positionObserver.trackingState != .waitingForMarker {
-                        HStack {
-                            marsSession.scnFloorView
-                                .frame(width: 380, height: 400)
-                                .cornerRadius(20)
-                                .padding(.bottom, 10)
                             
-                            VStack {
+                            if positionObserver.trackingState != .markerFound {
+                                
                                 Text("Navigate to:")
                                     .foregroundColor(.white)
                                     .bold()
@@ -148,8 +188,17 @@ public struct MapView: View {
                                 VStack {
                                     List(pointsOfInterest) { point in
                                         Button(action: {
-                                            try? marsSession.navigateTo(targetPosition: point.position, floor: point.floor) { instr in
+                                            try? marsSession.navigateTo(floor: point.floor, targetPosition: point.position) { instr in
                                                 self.currentInstruction = instr
+                                                if instr.action == .arrived {
+                                                    DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                                                        if self.currentInstruction?.action == .arrived {
+                                                            withAnimation {
+                                                                self.currentInstruction = nil
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }) {
                                             Text(point.name)
@@ -161,15 +210,14 @@ public struct MapView: View {
                                     }
                                     .listStyle(.plain)
                                 }
-                                .frame(width: 185, height: 200)
+                                .frame(width: 185, height: 100)
                                 .scrollContentBackground(.hidden)
                                 .background(Color.white)
                                 .cornerRadius(20)
-                                .padding(.bottom, 20)
                             }
                         }
-                        .padding(.bottom, 40)
                     }
+                    .padding(.bottom, 40)
                 }
                 
                 HStack {
@@ -196,6 +244,15 @@ public struct MapView: View {
                 let obs = MyMapInputObserver(marsSession: marsSession) { instruction in
                     DispatchQueue.main.async {
                         self.currentInstruction = instruction
+                        if instruction.action == .arrived {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                                if self.currentInstruction?.action == .arrived {
+                                    withAnimation {
+                                        self.currentInstruction = nil
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 marsSession.addMapInputObserver(obs)
@@ -212,6 +269,24 @@ public struct MapView: View {
                 title: "Room Changed",
                 subTitle: "You have been located in \(positionObserver.room.name)"
             )
+        }
+        .onChange(of: currentInstruction) { prevInstruction, newInstruction in
+            if newInstruction?.currentTarget != prevInstruction?.currentTarget {
+                withAnimation(.none) {
+                    targetFlash = true
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    targetFlash = false
+                }
+            }
+            if newInstruction?.action != prevInstruction?.action {
+                withAnimation(.none) {
+                    instructionFlash = true
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    instructionFlash = false
+                }
+            }
         }
     }
 }
