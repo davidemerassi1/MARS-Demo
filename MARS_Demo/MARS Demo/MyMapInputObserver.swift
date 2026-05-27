@@ -18,8 +18,10 @@ final class MyMapInputObserver: ObservableObject, MapInputObserver {
     }
     
     func onLongPress(position: SIMD2<Float>) {
-        try? marsSession.navigateTo(targetPosition: position) { instruction in
-            self.onInstructionReceived(instruction)
+        Task { @MainActor in
+            try? marsSession.navigateTo(targetPosition: position) { instruction in
+                self.onInstructionReceived(instruction)
+            }
         }
     }
 }
