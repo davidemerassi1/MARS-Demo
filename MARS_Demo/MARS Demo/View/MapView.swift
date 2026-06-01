@@ -60,7 +60,7 @@ public struct MapView: View {
                     .shadow(radius: 5)
                     .frame(maxWidth: .infinity)
                 }
-                if positionObserver.trackingState == .markerFound {
+                if positionObserver.trackingState == .firstLocalization {
                     HStack {
                         Image(systemName: "figure.walk")
                             .bold()
@@ -164,6 +164,8 @@ public struct MapView: View {
                                 .foregroundColor(.white)
                                 .bold()
                                 .font(.title2)
+                                .lineLimit(1)
+                                .frame(width: 350, alignment: .leading)
                             
                             marsSession.scnFloorView
                                 .frame(width: 350, height: 350)
@@ -176,18 +178,22 @@ public struct MapView: View {
                                     .foregroundColor(.white)
                                     .bold()
                                     .font(.title2)
+                                    .lineLimit(1)
+                                    .frame(width: 185, alignment: .leading)
                                 
                                 marsSession.scnRoomView
                                     .frame(width: 185, height: 200)
                                     .cornerRadius(20)
                             }
                             
-                            if positionObserver.trackingState != .markerFound {
+                            if positionObserver.trackingState != .firstLocalization {
                                 
                                 Text("Navigate to:")
                                     .foregroundColor(.white)
                                     .bold()
                                     .font(.title2)
+                                    .lineLimit(1)
+                                    .frame(width: 185, alignment: .leading)
                                 
                                 VStack {
                                     List(pointsOfInterest) { point in
