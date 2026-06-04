@@ -25,10 +25,12 @@ public struct MapView: View {
             case .arrived:
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundColor(.green)
-            case .stairs(direction: let direction):
+            case .stairs(direction: _):
                 Image(systemName: "figure.stairs.circle.fill")
             case .elevator:
                 Image(systemName: "door.sliding.right.hand.closed")
+            case .recalculating:
+                Image(systemName: "arrow.clockwise.circle.fill")
             }
         }
     }
